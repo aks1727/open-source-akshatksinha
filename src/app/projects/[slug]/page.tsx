@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowUpRight, GithubIcon } from "@/components/icons";
+import { Reveal } from "@/components/reveal";
+import { getProject, projects } from "@/data/projects";
+
+export function generateStaticParams() { return projects.map((project) => ({ slug: project.slug })); }
+
+export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
+  const { slug } = await params; const project = getProject(slug); return { title: project ? `${project.name} — AKS/LAB` : "Project — AKS/LAB", description: project?.description };
+}
+
+export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params; const project = getProject(slug); if (!project) notFound();
+  return <main className="project-page">
+    <section className="project-hero shell"><Link href="/#projects" className="back-link">← Back to registry</Link><div className="project-hero-grid"><Reveal><p className="eyebrow">{project.category} <span /> {project.type}</p><h1>{project.name}<em> / {project.version}</em></h1><p className="project-intro">{project.description}</p><div className="project-hero-actions"><a className="button button-solid" href={project.repository} target="_blank" rel="noreferrer"><GithubIcon /> View repository</a><a className="button button-ghost" href={`${project.repository}/issues`} target="_blank" rel="noreferrer">Report an issue <ArrowUpRight /></a></div></Reveal><Reveal delay={0.12} className="project-terminal"><div className="terminal-bar"><span><i /><i /><i /></span><b>execution.session</b><em>live</em></div><div className="terminal-body"><p><span>$</span> language.detect()</p><p className="muted">C++ · Java · Python</p><p><span>$</span> runner.health()</p><p className="success">✓ online <i /> ready for input</p><div className="terminal-line"><span>$</span><b /></div></div><div className="terminal-footer"><span>SIGKILL SAFE</span><span>OUTPUT LIMIT 50K</span></div></Reveal></div><div className="project-specs"><div><span>Release</span><b>v{project.version}</b></div><div><span>Publisher</span><b>{project.publisher}</b></div><div><span>State</span><b><i className="live-dot" /> {project.status}</b></div><div><span>Environment</span><b>VS Code</b></div></div></section>
+    <section className="project-overview shell"><Reveal><div className="section-label"><span>01</span><i />The briefing</div><div className="overview-layout"><h2>Designed for the<br /><em>moment after compile.</em></h2><p>{project.extendedDescription}</p></div></Reveal></section>
+    <section className="capabilities-section"><div className="shell"><div className="section-label"><span>02</span><i />Capabilities</div><div className="capabilities-grid">{project.features.map((feature, index) => <Reveal key={feature.marker} delay={index * 0.05} className="capability"><span>{feature.marker}</span><h3>{feature.title}</h3><p>{feature.detail}</p></Reveal>)}</div></div></section>
+    <section className="project-details shell"><div className="details-grid"><Reveal><div className="section-label"><span>03</span><i />Configuration</div><h2>Shape the<br /><em>runner to fit.</em></h2><div className="config-list">{project.configuration.map((config) => <div key={config.key}><code>{config.key}</code><b>{config.value}</b><span>{config.detail}</span></div>)}</div></Reveal><Reveal delay={0.1}><div className="section-label"><span>04</span><i />Controls</div><h2>Stay in<br /><em>the keyboard.</em></h2><div className="key-list">{project.keybindings.map((binding) => <div key={binding.action}><b>{binding.action}</b><span><kbd>{binding.windows}</kbd><small>Windows / Linux</small></span><span><kbd>{binding.mac}</kbd><small>macOS</small></span></div>)}</div></Reveal></div></section>
+    <section className="release-section"><div className="shell"><Reveal><div className="section-label"><span>05</span><i />Release log</div><div className="release-layout"><h2>Change, recorded<br /><em>with intent.</em></h2><div>{project.releases.map((release) => <div className="release-item" key={release.version}><span>v{release.version}</span><ul>{release.changes.map((change) => <li key={change}>{change}</li>)}</ul></div>)}</div></div></Reveal></div></section>
+    <section className="requirements-section shell"><Reveal className="requirements-frame"><div><span className="eyebrow">Local requirements</span><h2>Bring your<br /><em>own toolchain.</em></h2></div><div>{project.requirements.map((requirement, index) => <p key={requirement}><span>{String(index + 1).padStart(2, "0")}</span>{requirement}</p>)}</div><a href={project.repository} target="_blank" rel="noreferrer" className="text-link">Read the repository <ArrowUpRight /></a></Reveal></section>
+  </main>;
+}
