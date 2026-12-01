@@ -92,8 +92,8 @@ export const projects: Project[] = [
     icon: "akmoji",
     heroVisual: "akmoji-picker",
     // Configurable: add verified repository and release URLs here once published.
-    repository: undefined,
-    releaseUrl: undefined,
+    repository: "https://github.com/aks1727/akmoji",
+    releaseUrl: "https://github.com/aks1727/akmoji/releases/tag/v0.0.1",
     publisher: "aks1727",
     publisherUrl: "https://github.com/aks1727",
     description:
